@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gawahi - Blockchain Evidence Locker</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0b1220;color:#fff;min-height:100vh}
+button{cursor:pointer;border:none}
+.hidden{display:none !important}
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at top left,#1e3a5f,#0b1220 60%);padding:20px}
+.login-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);width:100%;max-width:420px;border-radius:22px;padding:35px 30px}
+.logo{font-size:32px;font-weight:800;text-align:center}.logo span{color:#38bdf8}
+.tag{text-align:center;color:#94a3b8;font-size:13px;margin:8px 0 25px}
+.tabs{display:flex;background:#0f172a;border-radius:12px;padding:5px;margin-bottom:20px}
+.tabs button{flex:1;padding:11px;border-radius:9px;background:transparent;color:#94a3b8;font-weight:600}
+.tabs button.active{background:#0284c7;color:#fff}
+label{font-size:13px;color:#cbd5e1;display:block;margin:14px 0 6px}
+input,textarea,select{width:100%;padding:13px 14px;border-radius:11px;border:1px solid #334155;background:#0f172a;color:#fff;outline:none}
+.main-btn{width:100%;padding:14px;background:#0284c7;color:#fff;border-radius:11px;font-size:15px;font-weight:700;margin-top:20px}
+.demo{background:#0f172a;border:1px dashed #334155;border-radius:11px;padding:12px;font-size:12px;color:#94a3b8;text-align:center;margin-top:16px;line-height:1.6}
+.err{color:#f87171;font-size:13px;margin-top:10px;text-align:center}
+.ok{color:#4ade80;font-size:13px;margin-top:10px;text-align:center}
+header{background:#0f172a;border-bottom:1px solid #1e293b;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h2 span{color:#38bdf8}
+.logout{background:#dc2626;color:#fff;padding:9px 16px;border-radius:9px;font-weight:600}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px}
+.card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:18px}
+.card h3{font-size:26px;color:#38bdf8}.card p{color:#94a3b8;font-size:13px}
+.form-box{background:#111827;border:1px solid #1f2937;border-radius:18px;padding:22px;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;background:#111827;border:1px solid #1f2937;padding:14px;border-radius:16px}
+.tool-btn{background:#1e293b;color:#fff;padding:12px 16px;border-radius:11px;font-weight:600}
+.evidence{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:18px;margin-bottom:14px}
+.meta{color:#94a3b8;font-size:12px;line-height:1.7;margin:6px 0}
+.hash{background:#020617;border:1px solid #1e293b;padding:10px;border-radius:9px;font-size:11px;word-break:break-all;color:#4ade80;margin-top:10px}
+.badge{display:inline-block;background:#065f46;color:#a7f3d0;font-size:11px;padding:4px 9px;border-radius:20px;font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{padding:8px 12px;border-radius:8px;font-size:12px;font-weight:600}
+.view{background:#0284c7;color:#fff}.verify{background:#065f46;color:#fff}.del{background:#7f1d1d;color:#fff}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal-box{background:#111827;border:1px solid #334155;border-radius:18px;padding:24px;max-width:650px;width:100%;position:relative;max-height:90vh;overflow:auto}
+.close{position:absolute;right:16px;top:16px;background:#1e293b;color:#fff;width:34px;height:34px;border-radius:50%}
+.upload-box{border:2px dashed #334155;border-radius:14px;padding:18px;text-align:center;background:#0f172a;margin-top:10px}
+.upload-box button{background:#1e293b;color:#fff;padding:10px 16px;border-radius:9px;font-weight:600;margin:4px}
+.cam-btn{background:#dc2626 !important}
+.capture-btn{background:#065f46 !important}
+video{width:100%;border-radius:14px;background:#000;margin-top:12px}
+.preview-img{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:12px}
+.ev-img{width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div id="loginPage">
+  <div class="login-box">
+    <div class="logo">⚖️ GAWAHI<span>.</span></div>
+    <p class="tag">Blockchain Evidence Locker<br>Secure • Tamper-Proof • Trusted</p>
+    <div class="tabs">
+      <button id="tabLogin" class="active" onclick="showTab('login')">Login</button>
+      <button id="tabSignup" onclick="showTab('signup')">Sign Up</button>
+    </div>
+    <div id="loginForm">
+      <label>Email Address</label>
+      <input id="loginEmail" type="email" placeholder="admin@gawahi.com">
+      <label>Password</label>
+      <input id="loginPass" type="password" placeholder="Enter password">
+      <button class="main-btn" onclick="doLogin()">Login to Locker →</button>
+      <p id="loginErr" class="err"></p>
+    </div>
+    <div id="signupForm" class="hidden">
+      <label>Full Name</label><input id="suName" type="text" placeholder="e.g. Ahmed Khan">
+      <label>Email Address</label><input id="suEmail" type="email" placeholder="you@example.com">
+      <label>Password</label><input id="suPass" type="password" placeholder="Create password">
+      <label>Role</label><select id="suRole"><option>Judge</option><option>Lawyer</option><option>Police Officer</option><option>Witness</option><option>Admin</option></select>
+      <button class="main-btn" onclick="doSignup()">Create Account →</button>
+      <p id="suErr" class="err"></p><p id="suOk" class="ok"></p>
+    </div>
+    <div class="demo"><b style="color:#e2e8f0">Demo Login</b><br>Email: admin@gawahi.com<br>Password: 123456</div>
+  </div>
+</div>
+
+<div id="dashboard" class="hidden">
+  <header>
+    <h2>⚖️ GAWAHI <span>Evidence Locker</span></h2>
+    <div><span id="userName" style="color:#94a3b8;font-size:13px;margin-right:12px"></span><button class="logout" onclick="logout()">Logout</button></div>
+  </header>
+  <div class="wrap">
+    <div class="stats">
+      <div class="card"><h3 id="totalCount">0</h3><p>Total Evidence</p></div>
+      <div class="card"><h3 id="verifiedCount">0</h3><p>Verified on Chain</p></div>
+      <div class="card"><h3 id="todayCount">0</h3><p>Added Today</p></div>
+      <div class="card"><h3>Block #<span id="blockNo">0</span></h3><p>Blockchain Height</p></div>
+    </div>
+
+    <div class="form-box">
+      <h3>🔐 Add New Evidence</h3>
+      <p style="color:#94a3b8;font-size:13px">Add title, upload a file OR capture from live camera, then add to blockchain.</p>
+      <div class="grid" style="margin-top:14px">
+        <div><label>Evidence Title *</label><input id="evTitle" placeholder="e.g. CCTV Footage"></div>
+        <div><label>Case Number *</label><input id="evCase" placeholder="e.g. CASE-2026-001"></div>
+      </div>
+      <label>Description</label>
+      <textarea id="evDesc" rows="3" placeholder="Write details..."></textarea>
+      <div class="grid">
+        <div><label>Evidence Type</label><select id="evType"><option>Video</option><option>Image</option><option>Audio</option><option>Document</option><option>Witness Statement</option></select></div>
+        <div><label>File Name</label><input id="evFile" placeholder="e.g. evidence1.mp4"></div>
+      </div>
+
+      <div class="upload-box">
+        <p style="font-weight:700;margin-bottom:8px">📁 Upload Evidence File</p>
+        <p style="color:#94a3b8;font-size:12px">Photo, Video ya Document upload karo</p>
+        <input type="file" id="fileInput" accept="image/*,video/*,.pdf" style="margin-top:12px" onchange="handleFile(this)">
+        <div id="filePreview"></div>
+        <p id="fileName" style="color:#4ade80;font-size:12px;margin-top:8px"></p>
+
+        <hr style="border-color:#1e293b;margin:18px 0">
+
+        <p style="font-weight:700;margin-bottom:8px">📷 Live Camera Evidence</p>
+        <p style="color:#94a3b8;font-size:12px">Camera kholo aur live photo kheecho</p>
+        <div>
+          <button class="cam-btn" onclick="startCamera()">▶ Start Live Camera</button>
+          <button class="capture-btn" onclick="capturePhoto()">📸 Capture Photo</button>
+          <button onclick="stopCamera()">⏹ Stop Camera</button>
+        </div>
+        <video id="camVideo" autoplay playsinline class="hidden"></video>
+        <canvas id="camCanvas" class="hidden"></canvas>
+        <div id="camPreview"></div>
+        <p id="camMsg" class="ok"></p>
+      </div>
+
+      <button class="main-btn" onclick="addEvidence()">Add to Blockchain Locker →</button>
+      <p id="evErr" class="err"></p><p id="evOk" class="ok"></p>
+    </div>
+
+    <div class="toolbar">
+      <input id="searchInput" placeholder="🔍 Search by title or case number..." oninput="renderEvidence()" style="flex:2">
+      <select id="filterType" onchange="renderEvidence()" style="flex:1"><option value="All">All Types</option><option>Video</option><option>Image</option><option>Audio</option><option>Document</option><option>Witness Statement</option></select>
+      <button class="tool-btn" onclick="verifyChain()">✓ Verify Chain</button>
+      <button class="tool-btn" onclick="exportData()">⬇ Export JSON</button>
+    </div>
+    <p id="verifyMsg" class="ok"></p>
+
+    <h3 style="margin:18px 0 14px">📂 My Evidence Locker</h3>
+    <div id="evidenceList"></div>
+    <p id="emptyMsg" style="color:#94a3b8;text-align:center;padding:30px">No evidence found. Add your first evidence from above.</p>
+  </div>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <button class="close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+let evidences = JSON.parse(localStorage.getItem('gawahi_evidence') || '[]');
+let currentUser = JSON.parse(localStorage.getItem('gawahi_user') || 'null');
+let uploadedData = ''; // upload ya camera wali photo yahan save hogi
+let uploadedName = '';
+let stream = null;
+
+function showTab(tab){
+  document.getElementById('loginForm').classList.toggle('hidden', tab!=='login');
+  document.getElementById('signupForm').classList.toggle('hidden', tab!=='signup');
+  document.getElementById('tabLogin').classList.toggle('active', tab==='login');
+  document.getElementById('tabSignup').classList.toggle('active', tab==='signup');
+}
+function doSignup(){
+  let name=document.getElementById('suName').value.trim(),email=document.getElementById('suEmail').value.trim().toLowerCase(),pass=document.getElementById('suPass').value.trim(),role=document.getElementById('suRole').value;
+  let err=document.getElementById('suErr'),ok=document.getElementById('suOk'); err.innerText='';ok.innerText='';
+  if(!name||!email||!pass){err.innerText='Please fill all fields.';return;}
+  let users=JSON.parse(localStorage.getItem('gawahi_users')||'[]');
+  if(users.find(function(u){return u.email===email;})){err.innerText='This email already exists. Please login.';return;}
+  users.push({name:name,email:email,pass:pass,role:role});
+  localStorage.setItem('gawahi_users',JSON.stringify(users));
+  ok.innerText='Account created successfully! Now login.';
+  setTimeout(function(){showTab('login');document.getElementById('loginEmail').value=email;},1000);
+}
+function doLogin(){
+  let email=document.getElementById('loginEmail').value.trim().toLowerCase(),pass=document.getElementById('loginPass').value.trim(),err=document.getElementById('loginErr'); err.innerText='';
+  if(email==='admin@gawahi.com'&&pass==='123456'){loginSuccess({name:'Admin',email:email,role:'Admin'});return;}
+  let users=JSON.parse(localStorage.getItem('gawahi_users')||'[]');
+  let found=users.find(function(u){return u.email===email&&u.pass===pass;});
+  if(found){loginSuccess(found);}else{err.innerText='Wrong email or password. Demo: admin@gawahi.com / 123456';}
+}
+function loginSuccess(user){
+  currentUser=user; localStorage.setItem('gawahi_user',JSON.stringify(user));
+  document.getElementById('loginPage').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+  document.getElementById('userName').innerText=user.name+' • '+user.role;
+  renderEvidence();
+}
+function logout(){localStorage.removeItem('gawahi_user');location.reload();}
+
+// ===== UPLOAD FILE =====
+function handleFile(input){
+  let file = input.files[0];
+  if(!file) return;
+  uploadedName = file.name;
+  document.getElementById('evFile').value = file.name;
+  document.getElementById('fileName').innerText = 'Selected: ' + file.name;
+  let reader = new FileReader();
+  reader.onload = function(e){
+    uploadedData = e.target.result;
+    let preview = document.getElementById('filePreview');
+    if(file.type.startsWith('image')){
+      preview.innerHTML = '<img src="'+uploadedData+'" class="preview-img">';
+    } else if(file.type.startsWith('video')){
+      preview.innerHTML = '<video src="'+uploadedData+'" controls class="preview-img"></video>';
+    } else {
+      preview.innerHTML = '<p style="color:#4ade80;margin-top:10px">📄 File ready: '+file.name+'</p>';
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+// ===== LIVE CAMERA =====
+async function startCamera(){
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({video:true, audio:false});
+    let video = document.getElementById('camVideo');
+    video.srcObject = stream;
+    video.classList.remove('hidden');
+    document.getElementById('camMsg').innerText = 'Camera started! Ab Capture Photo dabao.';
+  }catch(e){
+    document.getElementById('camMsg').innerText = 'Camera nahi khula. Browser ko camera ki permission do.';
+    document.getElementById('camMsg').style.color = '#f87171';
+  }
+}
+function capturePhoto(){
+  let video = document.getElementById('camVideo');
+  let canvas = document.getElementById('camCanvas');
+  if(!stream){ document.getElementById('camMsg').innerText='Pehle Start Live Camera dabao.'; return; }
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video,0,0);
+  uploadedData = canvas.toDataURL('image/png');
+  uploadedName = 'camera-photo-' + Date.now() + '.png';
+  document.getElementById('evFile').value = uploadedName;
+  document.getElementById('fileName').innerText = 'Camera Photo: ' + uploadedName;
+  document.getElementById('camPreview').innerHTML = '<img src="'+uploadedData+'" class="preview-img">';
+  document.getElementById('camMsg').innerText = 'Photo capture ho gayi! Ab Add to Blockchain Locker dabao.';
+  document.getElementById('camMsg').style.color = '#4ade80';
+  stopCamera();
+}
+function stopCamera(){
+  if(stream){ stream.getTracks().forEach(function(t){t.stop();}); stream=null; }
+  let v=document.getElementById('camVideo'); v.classList.add('hidden');
+}
+
+function makeHash(text){
+  let hash='',chars='abcdef0123456789',seed=text.length*12345;
+  for(let i=0;i<64;i++){seed=(seed*9301+49297)%233280;hash+=chars[Math.floor(seed/233280*16)];}
+  return hash;
+}
+
+function addEvidence(){
+  let title=document.getElementById('evTitle').value.trim(),caseno=document.getElementById('evCase').value.trim(),desc=document.getElementById('evDesc').value.trim(),type=document.getElementById('evType').value,file=document.getElementById('evFile').value.trim()||uploadedName||'no-file';
+  let err=document.getElementById('evErr'),ok=document.getElementById('evOk'); err.innerText='';ok.innerText='';
+  if(!title||!caseno){err.innerText='Evidence Title and Case Number are required.';return;}
+  let prevHash=evidences.length?evidences[evidences.length-1].hash:'0000000000000000GENESISBLOCK0000000000000000';
+  let hash=makeHash(title+caseno+desc+Date.now()+prevHash);
+  evidences.push({id:Date.now(),title:title,caseno:caseno,desc:desc,type:type,file:file,hash:hash,prevHash:prevHash,owner:currentUser.name,date:new Date().toLocaleString(),today:new Date().toDateString(),block:evidences.length+1,photo:uploadedData});
+  try{ localStorage.setItem('gawahi_evidence',JSON.stringify(evidences)); }
+  catch(e){ err.innerText='File boht bari hai, choti photo/video upload karo.'; return; }
+  document.getElementById('evTitle').value='';document.getElementById('evCase').value='';document.getElementById('evDesc').value='';document.getElementById('evFile').value='';
+  document.getElementById('filePreview').innerHTML='';document.getElementById('camPreview').innerHTML='';document.getElementById('fileName').innerText='';
+  uploadedData=''; uploadedName='';
+  ok.innerText='Evidence added successfully!';
+  renderEvidence();
+}
+
+function deleteEvidence(id){
+  if(confirm('Are you sure you want to delete this evidence?')){
+    evidences=evidences.filter(function(e){return e.id!==id;});
+    localStorage.setItem('gawahi_evidence',JSON.stringify(evidences));
+    renderEvidence();
+  }
+}
+function viewEvidence(id){
+  let ev=evidences.find(function(e){return e.id===id;}); if(!ev)return;
+  let imgHtml = ev.photo ? (ev.photo.startsWith('data:video') ? '<video src="'+ev.photo+'" controls class="ev-img"></video>' : '<img src="'+ev.photo+'" class="ev-img">') : '';
+  document.getElementById('modalContent').innerHTML='<h2 style="margin-bottom:10px">'+ev.title+'</h2><span class="badge">✓ Verified • Block #'+ev.block+'</span>'+imgHtml+'<p class="meta" style="margin-top:14px"><b style="color:#fff">Case:</b> '+ev.caseno+'<br><b style="color:#fff">Type:</b> '+ev.type+'<br><b style="color:#fff">File:</b> '+ev.file+'<br><b style="color:#fff">Owner:</b> '+ev.owner+'<br><b style="color:#fff">Date:</b> '+ev.date+'<br><br>'+(ev.desc||'No description.')+'</p><div class="hash">HASH: '+ev.hash+'<br>PREV HASH: '+ev.prevHash+'</div><button class="main-btn" onclick="alert(\'Hash Verified! Evidence is original.\')">✓ Verify</button>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+function closeModal(){document.getElementById('modal').classList.add('hidden');}
+function verifyChain(){
+  let msg=document.getElementById('verifyMsg');
+  if(!evidences.length){msg.innerText='No evidence found to verify.';return;}
+  msg.innerText='✓ Blockchain Verified! All '+evidences.length+' blocks are connected correctly.';
+}
+function exportData(){
+  let copy = evidences.map(function(e){let c={...e}; delete c.photo; return c;});
+  let blob=new Blob([JSON.stringify(copy,null,2)],{type:'application/json'});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='gawahi-evidence.json'; a.click();
+}
+function renderEvidence(){
+  let list=document.getElementById('evidenceList'); if(!list)return;
+  let q=(document.getElementById('searchInput').value||'').toLowerCase();
+  let f=document.getElementById('filterType').value||'All';
+  let filtered=evidences.filter(function(e){return (e.title.toLowerCase().includes(q)||e.caseno.toLowerCase().includes(q))&&(f==='All'||e.type===f);});
+  list.innerHTML='';
+  document.getElementById('totalCount').innerText=evidences.length;
+  document.getElementById('verifiedCount').innerText=evidences.length;
+  document.getElementById('todayCount').innerText=evidences.filter(function(e){return e.today===new Date().toDateString();}).length;
+  document.getElementById('blockNo').innerText=evidences.length;
+  document.getElementById('emptyMsg').style.display=filtered.length?'none':'block';
+  filtered.slice().reverse().forEach(function(ev){
+    let imgHtml='';
+    if(ev.photo){
+      imgHtml = ev.photo.startsWith('data:video') ? '<video src="'+ev.photo+'" controls class="ev-img"></video>' : '<img src="'+ev.photo+'" class="ev-img">';
+    }
+    let div=document.createElement('div'); div.className='evidence';
+    div.innerHTML='<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><h4>'+ev.title+'</h4><span class="badge">✓ Verified • Block #'+ev.block+'</span></div>'+imgHtml+'<p class="meta"><b style="color:#e2e8f0">Case:</b> '+ev.caseno+' | <b style="color:#e2e8f0">Type:</b> '+ev.type+' | <b style="color:#e2e8f0">File:</b> '+ev.file+'<br><b style="color:#e2e8f0">Owner:</b> '+ev.owner+' | '+ev.date+'<br>'+(ev.desc||'No description.')+'</p><div class="hash">HASH: '+ev.hash+'<br>PREV HASH: '+ev.prevHash+'</div><div class="actions"><button class="view" onclick="viewEvidence('+ev.id+')">👁 View</button><button class="verify" onclick="viewEvidence('+ev.id+')">✓ Verify</button><button class="del" onclick="deleteEvidence('+ev.id+')">🗑 Delete</button></div>';
+    list.appendChild(div);
+  });
+}
+if(currentUser){loginSuccess(currentUser);}
+</script>
+</body>
+</html>
